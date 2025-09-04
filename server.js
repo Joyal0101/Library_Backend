@@ -13,8 +13,12 @@ const borrowRoutes = require('./routes/borrow');
 
 const app = express();
 
-// Middleware
-app.use(cors());
+// Middleware 
+app.use(cors({
+  origin: "https://library-frontend-7hsu-6eochw1uc-joyal0101s-projects.vercel.app/", // Replace with your frontend's actual origin
+  methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
+  credentials: true
+}));
 app.use(express.json());
 
 // Connect to MongoDB

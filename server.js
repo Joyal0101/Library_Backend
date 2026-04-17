@@ -13,9 +13,27 @@ const borrowRoutes = require('./routes/borrow');
 
 const app = express();
 
+// Allowed origins: production frontend + local development origins
+const allowedOrigins = [
+  process.env.FRONTEND_URL || "https://library-frontend-7hsu-6eochw1uc-joyal0101s-projects.vercel.app",
+  "http://localhost:3000",  // Local frontend development
+  "http://localhost:8081",  // Local mobile development
+];
+
 // Middleware 
 app.use(cors({
-  origin: "https://library-frontend-7hsu-6eochw1uc-joyal0101s-projects.vercel.app/", // Replace with your frontend's actual origin
+  origin: function (origin, callback) {
+    // Allow requests with no origin (e.g. mobile apps, curl, Postman)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error(
+      `CORS policy: origin ${origin} is not allowed. ` +
+      `Allowed origins: ${allowedOrigins.join(', ')}. ` +
+      `Set the FRONTEND_URL environment variable to add a custom origin.`
+    ));
+  },
   methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
   credentials: true
 }));
